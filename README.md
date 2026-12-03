@@ -37,6 +37,25 @@ possible without flooding analysts with false alarms.
 catches 77 but raises 232 false alarms. The most important features (permutation importance, PR-AUC)
 were V14, V11, V12 and V4.
 
+## Threshold tuning (Random Forest)
+
+Idea adapted from ["In depth skewed data classif. (93% recall acc now)"](https://www.kaggle.com/code/joparga3/in-depth-skewed-data-classif-93-recall-acc-now)
+by joparga3: try several decision thresholds instead of the default 0.5.
+
+| Threshold | Recall | Precision | Frauds caught (of 95) | False alarms |
+|---|---|---|---|---|
+| 0.1 | 0.863 | 0.339 | 82 | 160 |
+| 0.2 | 0.811 | 0.670 | 77 | 38 |
+| 0.3 | 0.811 | 0.802 | 77 | 19 |
+| 0.4 | 0.811 | 0.875 | 77 | 11 |
+| **0.5** | 0.800 | **0.916** | 76 | **7** |
+| 0.6 | 0.758 | 0.960 | 72 | 3 |
+| 0.7 | 0.716 | 0.958 | 68 | 3 |
+
+The default 0.5 was already close to the best balance. Going down to 0.4 catches 1 more fraud for 4 more
+false alarms. Going down to 0.1 catches 6 more but adds 153 false alarms. The last ~13 frauds look like normal
+transactions to this model, so catching them needs better features, not a lower threshold.
+
 ## What I learned
 
 - **Balanced data hides the real problem.** On the balanced 2023 dataset (v1), scores were near-perfect.
@@ -56,6 +75,6 @@ Libraries: pandas, scikit-learn, imbalanced-learn, XGBoost, seaborn.
 
 ## Next steps
 
-- Tune the decision threshold to the business cost of missed fraud vs false alarms, instead of 0.5.
+- Engineer features (e.g. spending patterns over time) to catch the frauds no threshold can reach.
 - Reduce HistGradientBoosting overfitting (fewer iterations, stronger regularisation, or class weights instead of SMOTE).
 - Serve the best model as an API with Docker and CI.
